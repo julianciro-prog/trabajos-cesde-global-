@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Inventario Inteligente con IA">
+    <title>Sistema de Inventario con IA</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- ======================================
+         SECCIÓN DE AUTENTICACIÓN
+         ====================================== -->
+    <section id="authSection" class="auth-section" data-view="auth">
+        <div class="auth-container">
+            <!-- Header de Autenticación -->
+            <div class="auth-header">
+                <h1>🔐 Sistema de Inventario</h1>
+                <p>Gestión Inteligente de Inventario</p>
+            </div>
+
+            <!-- Formulario de Login -->
+            <form id="loginForm" class="auth-form" data-form="login">
+                <h2>Iniciar Sesión</h2>
+
+                <div class="auth-success" id="loginSuccess"></div>
+                <div class="auth-error" id="loginFormError"></div>
+
+                <div class="form-group">
+                    <label for="loginEmail">Correo Electrónico</label>
+                    <input 
+                        type="email" 
+                        id="loginEmail" 
+                        placeholder="correo@ejemplo.com"
+                        data-field="email"
+                        required>
+                    <div class="error-message" id="loginEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="loginPassword" 
+                        placeholder="Mínimo 6 caracteres"
+                        data-field="password"
+                        required>
+                    <div class="error-message" id="loginPasswordError"></div>
+                </div>
+
+                <button type="submit" class="btn-primary">Ingresar</button>
+
+                <div class="toggle-auth">
+                    ¿No tienes cuenta? 
+                    <a href="#" onclick="auth.toggleForms(event)">Regístrate aquí</a>
+                </div>
+            </form>
+
+            <!-- Formulario de Registro -->
+            <form id="registerForm" class="auth-form" data-form="register" style="display: none;">
+                <h2>Crear Cuenta</h2>
+
+                <div class="auth-success" id="registerSuccess"></div>
+                <div class="auth-error" id="registerFormError"></div>
+
+                <div class="form-group">
+                    <label for="registerName">Nombre Completo</label>
+                    <input 
+                        type="text" 
+                        id="registerName" 
+                        placeholder="Tu nombre completo"
+                        data-field="name"
+                        required>
+                    <div class="error-message" id="registerNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerEmail">Correo Electrónico</label>
+                    <input 
+                        type="email" 
+                        id="registerEmail" 
+                        placeholder="correo@ejemplo.com"
+                        data-field="email"
+                        required>
+                    <div class="error-message" id="registerEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="registerPassword" 
+                        placeholder="Mínimo 6 caracteres"
+                        data-field="password"
+                        required>
+                    <div class="error-message" id="registerPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmar Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="registerConfirmPassword" 
+                        placeholder="Repite tu contraseña"
+                        data-field="confirmPassword"
+                        required>
+                    <div class="error-message" id="registerConfirmPasswordError"></div>
+                </div>
+
+                <!-- Selector de Rol -->
+                <div class="form-group">
+                    <label>Selecciona tu Rol</label>
+                    <div class="role-selector">
+                        <div class="role-option">
+                            <input 
+                                type="radio" 
+                                id="roleUsuario" 
+                                name="role" 
+                                value="usuario" 
+                                checked>
+                            <label for="roleUsuario" class="role-label">👤 Usuario</label>
+                        </div>
+                        <div class="role-option">
+                            <input 
+                                type="radio" 
+                                id="roleAdmin" 
+                                name="role" 
+                                value="admin_financiero">
+                            <label for="roleAdmin" class="role-label">💼 Admin Financiero</label>
+                        </div>
+                    </div>
+                    <div class="error-message" id="registerRoleError"></div>
+                </div>
+
+                <button type="submit" class="btn-primary">Registrarse</button>
+
+                <div class="toggle-auth">
+                    ¿Ya tienes cuenta? 
+                    <a href="#" onclick="auth.toggleForms(event)">Inicia sesión aquí</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- ======================================
+         SECCIÓN PRINCIPAL DE LA APLICACIÓN
+         ====================================== -->
+    <div id="appSection" class="hidden app-wrapper" data-view="app">
+        <!-- Header Principal -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>📊 Sistema de Inventario</h1>
+                <div class="header-user">
+                    <span class="user-name" id="userInfo"></span>
+                    <button id="logoutBtn" class="btn-danger">Cerrar Sesión</button>
+                </div>
+            </div>
+
+            <!-- Navegación Principal -->
+            <nav class="app-nav">
+                <ul>
+                    <li><a href="#inicio" data-section="inicio">Inicio</a></li>
+                    <li><a href="#ingresos" data-section="ingresos">Ingresos</a></li>
+                    <li><a href="#gastos" data-section="gastos">Gastos</a></li>
+                    <li><a href="#categorias" data-section="categorias">Categorías</a></li>
+                    <li><a href="#presupuesto" data-section="presupuesto">Presupuesto</a></li>
+                    <li><a href="#balance" data-section="balance">Balance</a></li>
+                    <li><a href="#historial" data-section="historial">Historial</a></li>
+                    <li id="adminMenu" style="display: none;">
+                        <a href="#admin" data-section="admin">Administración</a>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="app-main">
+            <div class="container">
+                <!-- Sección: Inicio -->
+                <section id="inicio" class="app-section" data-section="inicio">
+                    <div class="section-header">
+                        <h2>Bienvenido</h2>
+                        <p class="section-subtitle">Sistema de gestión de inventario potenciado con inteligencia artificial</p>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Información del Usuario</h3>
+                        <div class="user-info">
+                            <div class="info-item">
+                                <span class="label">Nombre:</span>
+                                <span class="value" id="userName">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Correo:</span>
+                                <span class="value" id="userEmail">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Rol:</span>
+                                <span class="value">
+                                    <span class="badge" id="userRole">-</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficas para Usuarios -->
+                    <div id="graficasUsuario" style="display: none; margin-top: 20px;">
+                        <!-- Gráfica de Ingresos vs Gastos -->
+                        <div class="dashboard-card" style="margin-bottom: 20px;">
+                            <h3>Resumen Financiero</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="chartIngresosGastos"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfica de Movimientos por Categoría -->
+                        <div class="dashboard-card" style="margin-bottom: 20px;">
+                            <h3>Movimientos por Categoría</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="chartCategorias"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfica de Tendencia de Balance -->
+                        <div class="dashboard-card">
+                            <h3>Tendencia de Balance</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="chartTendencia"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficas para Administradores -->
+                    <div id="graficasAdmin" style="display: none; margin-top: 20px;">
+                        <!-- Gráfica de Usuarios Principales -->
+                        <div class="dashboard-card" style="margin-bottom: 20px;">
+                            <h3>Top Usuarios - Ingresos vs Gastos</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="chartUsuariosComparacion"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfica de Sobrepresupuesto -->
+                        <div class="dashboard-card" style="margin-bottom: 20px;">
+                            <h3>Estado de Presupuesto</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="chartSobrepresupuestoDistribucion"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfica de Tendencia del Sistema -->
+                        <div class="dashboard-card">
+                            <h3>Movimientos del Sistema</h3>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="chartMovimientosSistema"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sección: Ingresos -->
+                <section id="ingresos" class="app-section" data-section="ingresos" style="display: none;">
+                    <div class="section-header">
+                        <h2>💰 Registrar Ingresos</h2>
+                        <p class="section-subtitle">Agrega tus ingresos mensuales</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Nuevo Ingreso</h3>
+                        <form id="ingresoForm">
+                            <div class="form-group">
+                                <label for="ingresoMonto">Monto</label>
+                                <input type="number" id="ingresoMonto" placeholder="0.00" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ingresoCategoria">Categoría</label>
+                                <select id="ingresoCategoria" required>
+                                    <option value="">Selecciona una categoría</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ingresoDescripcion">Descripción</label>
+                                <input type="text" id="ingresoDescripcion" placeholder="Ej: Salario, Bonificación..." required>
+                            </div>
+                            <button type="submit" class="btn-primary">Registrar Ingreso</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Sección: Gastos -->
+                <section id="gastos" class="app-section" data-section="gastos" style="display: none;">
+                    <div class="section-header">
+                        <h2>💸 Registrar Gastos</h2>
+                        <p class="section-subtitle">Controla tus gastos diarios</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Nuevo Gasto</h3>
+                        <form id="gastoForm">
+                            <div class="form-group">
+                                <label for="gastoMonto">Monto</label>
+                                <input type="number" id="gastoMonto" placeholder="0.00" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="gastoCategoria">Categoría</label>
+                                <select id="gastoCategoria" required>
+                                    <option value="">Selecciona una categoría</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="gastoDescripcion">Descripción</label>
+                                <input type="text" id="gastoDescripcion" placeholder="Ej: Comida, Transporte..." required>
+                            </div>
+                            <button type="submit" class="btn-primary">Registrar Gasto</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Sección: Categorías -->
+                <section id="categorias" class="app-section" data-section="categorias" style="display: none;">
+                    <div class="section-header">
+                        <h2>🏷️ Gestionar Categorías</h2>
+                        <p class="section-subtitle">Crea tus categorías personalizadas</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Nueva Categoría</h3>
+                        <form id="categoriaForm">
+                            <div class="form-group">
+                                <label for="categoriaNombre">Nombre de Categoría</label>
+                                <input type="text" id="categoriaNombre" placeholder="Ej: Alimentación, Transporte..." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="categoriaTipo">Tipo</label>
+                                <select id="categoriaTipo" required>
+                                    <option value="ingreso">Ingreso</option>
+                                    <option value="gasto">Gasto</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary">Crear Categoría</button>
+                        </form>
+                        <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+                        <h3>Mis Categorías</h3>
+                        <div id="categoriasLista"></div>
+                    </div>
+                </section>
+
+                <!-- Sección: Presupuesto -->
+                <section id="presupuesto" class="app-section" data-section="presupuesto" style="display: none;">
+                    <div class="section-header">
+                        <h2>📊 Definir Presupuesto</h2>
+                        <p class="section-subtitle">Establece tu presupuesto mensual</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Presupuesto Mensual</h3>
+                        <form id="presupuestoForm">
+                            <div class="form-group">
+                                <label for="presupuestoMonto">Monto Presupuestado</label>
+                                <input type="number" id="presupuestoMonto" placeholder="0.00" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="presupuestoMes">Mes</label>
+                                <input type="month" id="presupuestoMes" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Guardar Presupuesto</button>
+                        </form>
+                        <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+                        <h3>Presupuestos Guardados</h3>
+                        <div id="presupuestoLista"></div>
+                    </div>
+                </section>
+
+                <!-- Sección: Balance -->
+                <section id="balance" class="app-section" data-section="balance" style="display: none;">
+                    <div class="section-header">
+                        <h2>📈 Balance General</h2>
+                        <p class="section-subtitle">Visualiza tu situación financiera</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Resumen Financiero</h3>
+                        <div class="user-info">
+                            <div class="info-item">
+                                <span class="label">Total Ingresos:</span>
+                                <span class="value" style="color: #10b981;" id="balanceTotalIngresos">$0.00</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Total Gastos:</span>
+                                <span class="value" style="color: #ef4444;" id="balanceTotalGastos">$0.00</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Balance Neto:</span>
+                                <span class="value" style="color: #2563eb; font-weight: bold;" id="balanceNeto">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sección: Historial -->
+                <section id="historial" class="app-section" data-section="historial" style="display: none;">
+                    <div class="section-header">
+                        <h2>📋 Historial de Movimientos</h2>
+                        <p class="section-subtitle">Consulta tu historial con filtros</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Filtros</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                            <div class="form-group">
+                                <label for="historialFechaInicio">Desde</label>
+                                <input type="date" id="historialFechaInicio">
+                            </div>
+                            <div class="form-group">
+                                <label for="historialFechaFin">Hasta</label>
+                                <input type="date" id="historialFechaFin">
+                            </div>
+                            <div class="form-group">
+                                <label for="historialCategoria">Categoría</label>
+                                <select id="historialCategoria">
+                                    <option value="">Todas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="finanzas.filtrarHistorial()">Aplicar Filtros</button>
+                        <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+                        <h3>Movimientos</h3>
+                        <div id="historialLista"></div>
+                    </div>
+                </section>
+
+                <!-- Sección: Productos -->
+                <section id="productos" class="app-section" data-section="productos" style="display: none;">
+                    <div class="section-header">
+                        <h2>Gestión de Productos</h2>
+                        <p class="section-subtitle">Administra todos los productos del inventario</p>
+                    </div>
+                    <div class="placeholder-content">
+                        <p>🔧 Módulo de gestión de productos en desarrollo</p>
+                    </div>
+                </section>
+
+                <!-- Sección: Reportes -->
+                <section id="reportes" class="app-section" data-section="reportes" style="display: none;">
+                    <div class="section-header">
+                        <h2>Reportes</h2>
+                        <p class="section-subtitle">Consulta reportes del inventario y análisis con IA</p>
+                    </div>
+                    <div class="placeholder-content">
+                        <p>📈 Módulo de reportes en desarrollo</p>
+                    </div>
+                </section>
+
+                <!-- Sección: Administración (Solo Admin) -->
+                <section id="admin" class="app-section" data-section="admin" style="display: none;">
+                    <div class="section-header">
+                        <h2>📊 Dashboard Administrativo</h2>
+                        <p class="section-subtitle">Análisis y reportes financieros generales</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Resumen General del Sistema</h3>
+                        <div class="user-info">
+                            <div class="info-item">
+                                <span class="label">Total Usuarios:</span>
+                                <span class="value" id="adminTotalUsuarios">0</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Ingresos Totales del Sistema:</span>
+                                <span class="value" style="color: #10b981;" id="adminTotalIngresos">$0.00</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Gastos Totales del Sistema:</span>
+                                <span class="value" style="color: #ef4444;" id="adminTotalGastos">$0.00</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Usuarios con Sobrepresupuesto:</span>
+                                <span class="value" style="color: #f97316;" id="adminSobrepresupuesto">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sección: Reportes -->
+                <section id="reportes" class="app-section" data-section="reportes" style="display: none;">
+                    <div class="section-header">
+                        <h2>📈 Reportes Financieros</h2>
+                        <p class="section-subtitle">Análisis detallado por usuario</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Reporte de Usuarios</h3>
+                        <div id="reportesLista"></div>
+                    </div>
+                </section>
+
+                <!-- Sección: Sobrepresupuesto -->
+                <section id="sobrepresupuesto" class="app-section" data-section="sobrepresupuesto" style="display: none;">
+                    <div class="section-header">
+                        <h2>⚠️ Usuarios con Sobrepresupuesto</h2>
+                        <p class="section-subtitle">Usuarios que han excedido su presupuesto mensual</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Análisis de Sobrepresupuesto</h3>
+                        <div id="sobrepresupuestoLista"></div>
+                    </div>
+                </section>
+
+                <!-- Sección: Visualizar Datos Usuarios -->
+                <section id="usuarios" class="app-section" data-section="usuarios" style="display: none;">
+                    <div class="section-header">
+                        <h2>👥 Datos de Usuarios</h2>
+                        <p class="section-subtitle">Consulta información de todos los usuarios registrados</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Lista de Usuarios</h3>
+                        <div style="margin-bottom: 15px;">
+                            <input type="text" id="buscarUsuario" placeholder="Buscar por nombre o email..." style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px;">
+                        </div>
+                        <div id="usuariosLista"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Sistema de Inventario con IA. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
